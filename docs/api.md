@@ -119,7 +119,7 @@ curl -i -X POST "$API/courses" -H 'Content-Type: application/json' \
 ```bash
 curl -i -X POST "$API/quizzes/1/attempts" \
   -H 'Content-Type: application/json' \
-  -d '{"studentId":2,"answers":{"1":2,"2":3}}'
+  -d '{"studentId":2,"answers":{"1":2,"2":4}}'
 curl -sS "$API/users/2/results"
 ```
 
