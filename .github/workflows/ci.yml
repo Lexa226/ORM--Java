@@ -36,7 +36,15 @@ jobs:
       - name: Validate containers
         run: |
           docker compose config --quiet
-          docker build -t campus:ci .
+          docker compose up --build -d
+          for i in {1..45}; do
+            if curl -fsS http://localhost:8080/api/courses/1/outline > outline.json; then
+              jq -e '(.modules | length) == 2 and .modules[0].quizId != null' outline.json && exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs app
+          exit 1
         env:
           DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4

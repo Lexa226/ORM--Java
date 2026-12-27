@@ -2,6 +2,7 @@ package ru.mephi.lms.service;
 
 import static ru.mephi.lms.service.Access.require;
 
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.mephi.lms.dto.Requests.*;
@@ -31,11 +32,10 @@ public class CourseModuleService extends CrudService<CourseModule, ModuleData, S
 
   @Override
   protected Section view(CourseModule e) {
-    return section(e);
+    return section(e, quizzes.findByModuleId(e.getId()).map(Quiz::getId).orElse(null));
   }
 
-  private Section section(CourseModule module) {
-    Long quizId = quizzes.findByModuleId(module.getId()).map(Quiz::getId).orElse(null);
+  private Section section(CourseModule module, Long quizId) {
     return new Section(
         module.getId(),
         module.getCourse().getId(),
@@ -48,7 +48,11 @@ public class CourseModuleService extends CrudService<CourseModule, ModuleData, S
   @Transactional(readOnly = true)
   public Outline outline(Long id) {
     Course course = courses.findDetailedById(id).orElseThrow(() -> Problem.missing("Курс"));
+    var quizIds =
+        quizzes.findByModuleCourseId(id).stream()
+            .collect(Collectors.toMap(q -> q.getModule().getId(), Quiz::getId));
     return new Outline(
-        Mapping.info(course), course.getModules().stream().map(this::section).toList());
+        Mapping.info(course),
+        course.getModules().stream().map(m -> section(m, quizIds.get(m.getId()))).toList());
   }
 }

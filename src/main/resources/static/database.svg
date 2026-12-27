@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" fill="none" stroke="#26205f" stroke-linejoin="round" stroke-width="2">
+  <defs>
+    <pattern id="grid" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 0 56 28M56 0 0 28" stroke="#beb6f5" stroke-width=".8"/></pattern>
+    <g id="disc">
+      <path d="M-78 0v28a78 32 0 0 0 156 0V0" fill="#6756ef"/>
+      <path d="M32 29v28Q75 49 77 30V6Q70 21 32 29" fill="#4938be" stroke="none"/>
+      <ellipse rx="78" ry="32" fill="#fafaff"/>
+      <circle cx="-55" cy="35" r="4" fill="#d9ff7c"/><path d="m-43 39 15 4" stroke-linecap="round"/>
+    </g>
+    <g id="table">
+      <rect x="4" y="5" width="93" height="76" rx="6" fill="#29215e"/>
+      <rect width="93" height="76" rx="6" fill="#fff"/>
+      <path d="M0 21V6Q0 0 6 0H87Q93 0 93 6V21Z" fill="#d9ff7c"/>
+      <path d="M0 39H93M0 57H93M29 21V76" stroke-width="1.5"/>
+      <path d="M10 11h34M40 30h32M40 48h18M40 66h42" stroke-linecap="round" stroke-width="3"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" stroke="none" d="M0 0H440V250H0z"/>
+  <path d="m25 190 44 22 114-57m90 16 70 35 50-25m-80-64 71-35-70-35" stroke-width="2.5"/>
+  <g fill="#d9ff7c"><circle cx="25" cy="190" r="6"/><circle cx="314" cy="47" r="6"/><circle cx="393" cy="181" r="6"/></g>
+  <ellipse cx="227" cy="178" rx="82" ry="34" fill="#2a245d"/>
+  <use href="#disc" x="222" y="140"/><use href="#disc" x="222" y="101"/><use href="#disc" x="222" y="62"/>
+  <ellipse cx="222" cy="62" rx="58" ry="21" fill="#bcb3ff"/>
+  <path d="m200 56-13 6 13 6m44-12 13 6-13 6m-15-17-14 22" stroke-width="4" stroke-linecap="round"/>
+  <use href="#table" transform="translate(39 62) skewY(14)"/>
+  <use href="#table" transform="translate(309 131) skewY(-16)"/>
+  <path d="M126 15v25m-12-12h24m248 182v22m-11-11h22" stroke-width="3" stroke-linecap="round"/>
+</svg>

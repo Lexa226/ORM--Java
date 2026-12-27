@@ -294,4 +294,47 @@ class PlatformIntegrationTest {
     assertThat(read("courses/" + course + "/reviews").at("/0/rating").asInt()).isEqualTo(5);
     send(delete("/api/reviews/" + id), null, 204);
   }
+
+  @Test
+  void updateScheduleAndRemoveContent() throws Exception {
+    send(put("/api/modules/" + module), new ModuleData(course, "Практика", 3), 200);
+    send(
+        put("/api/lessons/" + lesson),
+        new LessonData(module, "SQL", "Практика", start.plusSeconds(60)),
+        200);
+    Long task = homework();
+    send(
+        put("/api/assignments/" + task),
+        new Homework(lesson, teacher, "Запрос", "SQL", due, 12),
+        200);
+    var outline = read("courses/" + course + "/outline");
+    assertThat(outline.at("/modules/0/orderIndex").asInt()).isEqualTo(3);
+    assertThat(outline.at("/modules/0/lessons/0/title").asText()).isEqualTo("SQL");
+    assertThat(outline.at("/modules/0/lessons/0/assignments/0/maxScore").asInt()).isEqualTo(12);
+    send(delete("/api/assignments/" + task), null, 204);
+    send(delete("/api/lessons/" + lesson), null, 204);
+    send(delete("/api/modules/" + module), null, 204);
+    assertThat(read("courses/" + course + "/outline").get("modules").size()).isZero();
+  }
+
+  @Test
+  void cannotRescheduleLessonPastDeadline() throws Exception {
+    homework();
+    send(
+        put("/api/lessons/" + lesson),
+        new LessonData(module, "SQL", "Практика", due.plusSeconds(60)),
+        409);
+    assertThat(read("lessons/" + lesson).get("title").asText()).isEqualTo("Основы");
+  }
+
+  @Test
+  void leavingDoesNotEraseSubmittedWork() throws Exception {
+    enroll();
+    Long task = homework();
+    Long id = submit(task);
+    send(delete("/api/courses/" + course + "/enroll?user=" + student), null, 204);
+    assertThat(read("users/" + student + "/submissions").at("/0/id").asLong()).isEqualTo(id);
+    enroll();
+    send(post("/api/assignments/" + task + "/submit"), new Work(student, "Снова"), 409);
+  }
 }

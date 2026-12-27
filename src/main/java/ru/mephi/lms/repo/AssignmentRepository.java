@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import ru.mephi.lms.model.Assignment;
 
 public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
-  List<Assignment> findByLessonModuleCourseId(Long courseId);
+  List<Assignment> findByLessonModuleCourseIdInOrderByDueDateAsc(List<Long> courseIds);
 }

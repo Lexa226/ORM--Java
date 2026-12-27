@@ -63,8 +63,9 @@ public class EnrollmentService {
   @Transactional(readOnly = true)
   public List<Task> tasks(Long studentId) {
     access.user(studentId, Role.STUDENT);
-    return enrollments.findByStudentId(studentId).stream()
-        .flatMap(e -> assignments.findByLessonModuleCourseId(e.getCourse().getId()).stream())
+    var ids =
+        enrollments.findByStudentId(studentId).stream().map(e -> e.getCourse().getId()).toList();
+    return assignments.findByLessonModuleCourseIdInOrderByDueDateAsc(ids).stream()
         .map(Mapping::task)
         .toList();
   }
