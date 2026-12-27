@@ -1,0 +1,45 @@
+name: Build and verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: campus
+          POSTGRES_DB: campus_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campus -d campus_test"
+          --health-interval 5s --health-timeout 4s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Check formatting, run H2 tests and package
+        run: mvn -B -ntp spotless:check verify
+      - name: Run against PostgreSQL
+        run: mvn -B -ntp test
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/campus_test
+          TEST_DB_USER: campus
+          TEST_DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Validate containers
+        run: |
+          docker compose config --quiet
+          docker build -t campus:ci .
+        env:
+          DB_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campus
+          path: target/lms-*.jar

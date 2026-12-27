@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/campus}
+    username: ${DB_USER:campus}
+    password: ${DB_PASSWORD}
+campus:
+  demo: ${DEMO_DATA:true}
